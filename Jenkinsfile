@@ -2,42 +2,40 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "maheenaamir90/cyber-def25"
-        TAG = "latest"
+        DOCKER_IMAGE = "maheenaamir90/malware-detector"
     }
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Clone Repo') {
             steps {
-                checkout scm
+                git 'https://github.com/maheenaamir90/cyber-def25'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh "docker build -t $IMAGE_NAME:$TAG ."
+                sh 'docker build -t $DOCKER_IMAGE .'
             }
         }
 
         stage('Login to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
-                    sh "echo $PASS | docker login -u $USER --password-stdin"
+                    sh 'echo $PASS | docker login -u $USER --password-stdin'
                 }
             }
         }
 
         stage('Push Image') {
             steps {
-                sh "docker push $IMAGE_NAME:$TAG"
+                sh 'docker push $DOCKER_IMAGE'
             }
         }
 
         stage('Run with Docker Compose') {
             steps {
-                sh "docker-compose down || true"
-                sh "docker-compose up --build -d"
+                sh 'docker-compose up --build -d'
             }
         }
     }
