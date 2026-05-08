@@ -1,15 +1,18 @@
+# Base image
 FROM python:3.10-slim
 
+# Set working directory
 WORKDIR /app
 
-# Copy project files
-COPY . /app
-
-# Create required folders inside container
-RUN mkdir -p /input/logs /output
-
-# Install dependencies
+# Copy files
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Run inference script
+COPY model.pkl .
+COPY inference.py .
+
+# Create input/output directories
+RUN mkdir -p /input/logs /output
+
+# Default command
 CMD ["python", "inference.py"]

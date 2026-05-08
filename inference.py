@@ -11,19 +11,17 @@ output_path = "/output/alerts.csv"
 results = []
 
 for file in os.listdir(input_path):
-    if file.endswith(".log"):
-        file_path = os.path.join(input_path, file)
+    if file.endswith(".csv"):
+        df = pd.read_csv(os.path.join(input_path, file))
 
-        with open(file_path, "r") as f:
-            data = f.read()
+        # Example prediction
+        preds = model.predict(df)
 
-        # Dummy prediction logic (replace with your model logic)
-        prediction = model.predict([data])[0]
+        df["prediction"] = preds
+        results.append(df)
 
-        results.append([file, prediction])
+if results:
+    final_df = pd.concat(results)
+    final_df.to_csv(output_path, index=False)
 
-# Save results
-df = pd.DataFrame(results, columns=["file", "prediction"])
-df.to_csv(output_path, index=False)
-
-print("Inference completed. Output saved to alerts.csv")
+print("Inference completed. Results saved.")
